@@ -62,7 +62,7 @@ struct AskPane: View {
   private var callQuestion: String {
     guard let (color, name) = pair else { return "" }
     return
-      "Call \(view.table.name(name).word) and the \(Wording.shortLabel(view.table.color(color)))?"
+      "Call \(view.table.name(name).printed) and the \(Wording.shortLabel(view.table.color(color)))?"
   }
 
   @ViewBuilder private var pointing: some View {
@@ -75,7 +75,7 @@ struct AskPane: View {
       }
     }
     if let id = model.pointing.name {
-      ForecastList(title: view.table.name(id).word, forecasts: view.forecast(for: id))
+      ForecastList(title: view.table.name(id).printed, forecasts: view.forecast(for: id))
     }
   }
 }
@@ -100,7 +100,7 @@ struct ForecastList: View {
   private func line(_ forecast: Forecast) -> String {
     guard forecast.isUp else { return "\(forecast.card): card is down" }
     return "\(forecast.card): "
-      + forecast.results.map { "\($0.left) \($0.words)" }.joined(separator: " or ")
+      + forecast.results.map { "\($0.left) \($0.printeds)" }.joined(separator: " or ")
   }
 }
 
@@ -119,7 +119,7 @@ struct AnswerPane: View {
           Swatch(color: view.table.color(secret.color).srgb).frame(width: 64, height: 50)
           VStack(alignment: .leading) {
             Text("Your secret").font(.footnote).foregroundStyle(Color.faintInk)
-            Text(secret.fullName).font(.colorName)
+            Text(secret.printedName).font(.colorName)
           }
         }
         .accessibilityElement(children: .combine)
@@ -140,7 +140,7 @@ struct AnswerPane: View {
           }
         }
         Divider()
-        Text("They point at \(view.table.name(question.name).word)").font(.subheadline.bold())
+        Text("They point at \(view.table.name(question.name).printed)").font(.subheadline.bold())
         if question.name == secret.name {
           hit("That is your name, so you have to say so.")
         } else {
@@ -256,7 +256,7 @@ struct AdmissionsPane: View {
   private func header(_ color: ColorID, _ name: NameID) -> some View {
     HStack(spacing: 8) {
       MiniSwatch(color: view.table.color(color))
-      Text("and \(view.table.name(name).word)").foregroundStyle(Color.faintInk)
+      Text("and \(view.table.name(name).printed)").foregroundStyle(Color.faintInk)
     }
   }
 

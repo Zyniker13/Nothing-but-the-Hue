@@ -15,6 +15,19 @@ private func finish(_ match: inout Match) throws {
 }
 
 @Suite struct WordingTests {
+  @Test func everyKindReadsWellAsAnOrigin() {
+    #expect(Wording.origin(.plant) == "Named after a plant")
+    #expect(Wording.origin(.chemist) == "A name from the chemist")
+    for kind in Kind.allCases { #expect(!Wording.origin(kind).contains("after from")) }
+  }
+
+  @Test func namesArePrintedWithCurlyApostrophes() {
+    let face = NameFace(id: NameID(0), word: "Hay's", kind: .person)
+    #expect(face.printed == "Hay’s")
+    let chip = Chip(color: ColorID(0), name: NameID(0), fullName: "Hay's Lilac")
+    #expect(chip.printedName == "Hay’s Lilac")
+  }
+
   @Test func hueSentencesNameTheHalfTheColorLiesIn() {
     let table = Dealer.standard.board(seed: 2).table
     for probe in table.colors {

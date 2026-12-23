@@ -1,6 +1,6 @@
 # Status
 
-**Version 0.1.0: the whole game is written, and the rules are tested. The app has not yet been built or seen on a device.**
+**Version 0.1.0: the whole game is written and tested, and it plays from start to finish on a simulated iPhone and iPad. Nobody has played it on a real device yet.**
 
 ## Done
 
@@ -13,7 +13,7 @@
 
 ## Next
 
-1. Get the app building in CI, and correct the screens from its pictures.
+1. Look at the Mac app's window, which CI builds but does not take pictures of.
 2. Play it with people. The bots show that duels are fair and that they end, not that they are fun.
 3. Try Game Center with two real accounts.
 

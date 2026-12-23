@@ -64,6 +64,16 @@ public enum Wording {
     }
   }
 
+  /// Where one name comes from, as a line of its own.
+  public static func origin(_ kind: Kind) -> String {
+    kind == .chemist ? "A name from the chemist" : "Named after \(phrase(kind))"
+  }
+
+  /// The book's names with the apostrophes that the rest of the game uses.
+  static func typeset(_ name: String) -> String {
+    name.replacing("'", with: "’")
+  }
+
   public static func heading(_ kind: Kind) -> String {
     switch kind {
     case .plant: "Plants"
@@ -116,4 +126,14 @@ public enum Wording {
     case .deadHeat: "Dead heat"
     }
   }
+}
+
+extension NameFace {
+  /// The word as the screens print it.
+  public var printed: String { Wording.typeset(word) }
+}
+
+extension Chip {
+  /// The whole name as the screens print it.
+  public var printedName: String { Wording.typeset(fullName) }
 }

@@ -46,6 +46,27 @@ final class DuelUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["status"].waitForExistence(timeout: 5))
   }
 
+  func testADuelCanBePlayedSideways() {
+    XCUIDevice.shared.orientation = .landscapeLeft
+    defer { XCUIDevice.shared.orientation = .portrait }
+    app.launch()
+    press("playBot")
+    XCTAssertTrue(button("keep0").waitForExistence(timeout: 5))
+    keepPicture("sideways-keep")
+    press("keep0")
+    XCTAssertTrue(button("ask").waitForExistence(timeout: 20))
+    show("Colors")
+    keepPicture("sideways-colors")
+    pickOneStillPossible("color")
+    show("Names")
+    pickOneStillPossible("name")
+    keepPicture("sideways-ready")
+    XCTAssertTrue(button("ask").isHittable, "the question should be in reach without scrolling")
+    press("ask")
+    XCTAssertTrue(button("answer").waitForExistence(timeout: 20))
+    keepPicture("sideways-answering")
+  }
+
   // MARK: Playing
 
   private func playToTheEnd(pictures: Bool) {

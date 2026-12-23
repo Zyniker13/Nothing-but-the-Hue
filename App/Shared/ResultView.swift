@@ -29,11 +29,11 @@ struct ResultView: View {
             let chip = match.duel.board.chips[color.id.raw]
             VStack(alignment: .leading, spacing: 4) {
               Swatch(color: color.srgb).aspectRatio(1.3, contentMode: .fit)
-              Text(chip.fullName).font(.system(.footnote, design: .serif).weight(.bold))
+              Text(chip.printedName).font(.system(.footnote, design: .serif).weight(.bold))
                 .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(chip.fullName), \(color.point.spokenDescription)")
+            .accessibilityLabel("\(chip.printedName), \(color.point.spokenDescription)")
           }
         }
       }
@@ -71,7 +71,7 @@ struct ResultView: View {
           VStack(alignment: .leading, spacing: 6) {
             Text("\(label(side)) hid").font(.callout).foregroundStyle(Color.faintInk)
             Swatch(color: match.duel.board.table.color(chip.color).srgb).frame(height: 96)
-            Text(chip.fullName).font(.colorTitle)
+            Text(chip.printedName).font(.colorTitle)
             Text(
               "Asked \(Wording.count(tally.questions, "question", "questions"))"
                 + (tally.wrongCalls > 0

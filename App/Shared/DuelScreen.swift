@@ -85,7 +85,10 @@ struct KeepView: View {
             .foregroundStyle(Color.faintInk)
         }
         ViewThatFits(in: .horizontal) {
-          HStack(alignment: .top, spacing: 16) { choices.frame(width: 210) }
+          HStack(alignment: .top, spacing: 16) {
+            choices.frame(minWidth: 190, idealWidth: 210, maxWidth: .infinity)
+          }
+          .fixedSize(horizontal: false, vertical: true)
           VStack(spacing: 16) { choices }
         }
       }
@@ -104,15 +107,16 @@ struct KeepView: View {
       } label: {
         VStack(alignment: .leading, spacing: 8) {
           Swatch(color: color.srgb).frame(height: 120)
-          Text(chip.fullName).font(.colorTitle)
+          Text(chip.printedName).font(.colorTitle)
           Text(color.point.spokenDescription.capitalizedFirst)
             .font(.callout)
-          Text("Named after \(Wording.phrase(name.kind))")
+          Text(Wording.origin(name.kind))
             .font(.callout)
             .foregroundStyle(Color.faintInk)
         }
         .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // Cards that stand side by side are all as tall as the tallest.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(12)
         .background(Color.card)
         .contentShape(Rectangle())
