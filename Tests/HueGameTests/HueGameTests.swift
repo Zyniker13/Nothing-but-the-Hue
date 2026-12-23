@@ -31,6 +31,19 @@ private func finish(_ match: inout Match) throws {
     }
   }
 
+  @Test func theLatestAnswerIsTheOneToThisPlayer() throws {
+    var match = Match(mode: .passing, seed: 8)
+    for move in [Move.keep(0), .keep(1)] { try match.play(move) }
+    #expect(Wording.latestAnswer(to: match.view) == nil)
+    let secret = try #require(match.duel.view(for: .second).secret)
+    try match.play(.ask(secret.color, secret.name))
+    try match.play(.answer(nil, nil))
+    #expect(
+      Wording.latestAnswer(to: match.duel.view(for: .first))
+        == "That is my color. That is my name.")
+    #expect(Wording.latestAnswer(to: match.duel.view(for: .second)) == nil)
+  }
+
   @Test func everyKindHasWords() {
     for kind in Kind.allCases {
       let face = NameFace(id: NameID(0), word: "X", kind: kind)

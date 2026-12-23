@@ -27,6 +27,25 @@ public enum Wording {
     }
   }
 
+  /// Both halves of an answer together.
+  public static func answer(
+    _ colorTruth: ColorTruth, _ nameTruth: NameTruth, _ color: ColorID, _ name: NameID,
+    on table: Table
+  ) -> String {
+    sentence(colorTruth, against: table.color(color)) + " "
+      + sentence(nameTruth, against: table.name(name))
+  }
+
+  /// The answer to this player's newest question.
+  public static func latestAnswer(to view: PlayerView) -> String? {
+    for case .answered(view.side, let color, let name, let colorTruth, let nameTruth)
+      in view.log.reversed()
+    {
+      return answer(colorTruth, nameTruth, color, name, on: view.table)
+    }
+    return nil
+  }
+
   /// The hue a quarter turn away, which names that half of the wheel.
   public static func way(from probe: ColorFace, rising: Bool) -> HueWord {
     HueWord(hue: probe.point.hue + (rising ? 1 : -1) * ColorPoint.fullTurn / 4)

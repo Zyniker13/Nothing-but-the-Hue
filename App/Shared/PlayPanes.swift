@@ -243,10 +243,8 @@ struct AdmissionsPane: View {
       switch event {
       case .answered(_, let color, let name, let colorTruth, let nameTruth):
         header(color, name)
-        Text(
-          "“\(Wording.sentence(colorTruth, against: view.table.color(color))) \(Wording.sentence(nameTruth, against: view.table.name(name)))”"
-        )
-        .font(.body.weight(.semibold))
+        Text("“\(Wording.answer(colorTruth, nameTruth, color, name, on: view.table))”")
+          .font(.body.weight(.semibold))
       case .called(_, let color, let name, let correct):
         header(color, name)
         Text(correct ? "A correct call" : "A wrong call").font(.body.weight(.semibold))

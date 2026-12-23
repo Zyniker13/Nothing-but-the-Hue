@@ -27,7 +27,7 @@ struct TableView: View {
       // On a phone, pointing at a color leads on to the names.
       if old.color == nil, new.color != nil, new.name == nil { page = .names }
     }
-    .onChange(of: view.log.count) { page = isMyTurn ? .answers : page }
+    .onChange(of: isMyTurn) { if isMyTurn { page = .colors } }
   }
 
   private var isMyTurn: Bool { view.phase == .turn(view.side) }
@@ -56,6 +56,7 @@ struct TableView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 18) {
           advice
+          LatestAnswer(view: view)
           AnswerPane(view: view)
           AdmissionsPane(view: view)
         }
@@ -72,6 +73,7 @@ struct TableView: View {
         ScrollView {
           VStack(alignment: .leading, spacing: 16) {
             advice
+            if page != .answers { LatestAnswer(view: view) }
             switch page {
             case .colors: ColorsPane(view: view)
             case .names: NamesPane(view: view)
@@ -90,6 +92,22 @@ struct TableView: View {
   @ViewBuilder private var advice: some View {
     if match.mode == .lesson, let advice = Lesson.advice(for: view, pointing: model.pointing) {
       AdviceCard(advice: advice)
+    }
+  }
+}
+
+/// What the rival last said. On a phone the answers have a page of their own,
+/// so the newest one also stays in sight.
+struct LatestAnswer: View {
+  let view: PlayerView
+
+  var body: some View {
+    if let words = Wording.latestAnswer(to: view) {
+      VStack(alignment: .leading, spacing: 2) {
+        Text("Your rival’s last answer").font(.footnote).foregroundStyle(Color.faintInk)
+        Text("“\(words)”").font(.callout.weight(.semibold))
+      }
+      .accessibilityElement(children: .combine)
     }
   }
 }
