@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    name: Rules on Linux
+    runs-on: ubuntu-24.04
+    container: swift:6.2.1-noble
+    timeout-minutes: 30
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends make
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: make lint
+      - run: make test
+      - name: Bots play 200 duels at every pairing
+        run: make sim DUELS=200
+
+  build:
+    name: Build for iPhone, iPad, and Mac
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: command -v xcodegen || brew install xcodegen
+      - run: xcodebuild -version
+      - run: make app
+      - name: Rules on Apple
+        run: make test
+
+  screens:
+    name: Play on ${{ matrix.device }}
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone 17, iPad Pro 11-inch (M5)]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: command -v xcodegen || brew install xcodegen
+      - run: make ui DEVICE='${{ matrix.device }}'
+      - name: Take the pictures out of the test results
+        if: always()
+        run: xcrun xcresulttool export attachments --path .build/ui.xcresult --output-path .build/pictures
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: pictures-${{ matrix.device }}
+          path: .build/pictures
+          include-hidden-files: true
+          retention-days: 7

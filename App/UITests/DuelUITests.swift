@@ -1,0 +1,127 @@
+import XCTest
+
+/// Plays whole duels through the screens, the way a person would.
+@MainActor
+final class DuelUITests: XCTestCase {
+  private var app: XCUIApplication!
+
+  override func setUp() async throws {
+    continueAfterFailure = false
+    app = XCUIApplication()
+    app.launchArguments = ["-uiTest", "-seed", "1912"]
+  }
+
+  func testTheLessonPlaysThroughToThePaintCard() {
+    app.launch()
+    keepPicture("home")
+    press("lesson")
+    XCTAssertTrue(app.descendants(matching: .any)["advice"].waitForExistence(timeout: 5))
+    keepPicture("keep")
+    press("keep0")
+    playToTheEnd(pictures: true)
+    keepPicture("result")
+    press("again")
+    XCTAssertTrue(button("keep0").waitForExistence(timeout: 5))
+  }
+
+  func testTheDailyDuelCountsOnlyOnce() {
+    app.launch()
+    press("daily")
+    press("keep1")
+    playToTheEnd(pictures: false)
+    app.buttons["Home"].firstMatch.tap()
+    XCTAssertTrue(app.staticTexts["Today’s duel"].waitForExistence(timeout: 5))
+    XCTAssertFalse(button("daily").exists)
+  }
+
+  func testAnUnfinishedDuelIsWaitingAfterARelaunch() {
+    app.launch()
+    press("playBot")
+    press("keep0")
+    XCTAssertTrue(app.staticTexts["status"].waitForExistence(timeout: 5))
+    app.terminate()
+    app.launchArguments.append("-keepState")
+    app.launch()
+    app.buttons["Go on with your duel"].tap()
+    XCTAssertTrue(app.staticTexts["status"].waitForExistence(timeout: 5))
+  }
+
+  // MARK: Playing
+
+  private func playToTheEnd(pictures: Bool) {
+    let headline = app.staticTexts["headline"]
+    var turn = 0
+    let deadline = Date().addingTimeInterval(240)
+    while !headline.exists {
+      XCTAssertLessThan(Date(), deadline, "the duel should have ended by now")
+      if button("answer").exists {
+        if pictures && turn == 1 { keepPicture("answering") }
+        for card in ["Light", "Bold", "Hue"] where chooseIfOpen("card\(card)") { break }
+        for card in ["Kind", "Alphabet"] where chooseIfOpen("card\(card)") { break }
+        press("answer")
+      } else if button("ask").exists {
+        turn += 1
+        point(turn, pictures: pictures)
+      } else {
+        _ = headline.waitForExistence(timeout: 0.3)
+      }
+    }
+  }
+
+  /// Points at something still possible on each side, and asks. After a few
+  /// questions it calls instead, so that the duel always ends.
+  private func point(_ turn: Int, pictures: Bool) {
+    show("Colors")
+    if pictures && turn == 2 { keepPicture("colors") }
+    pickOneStillPossible("color")
+    show("Names")
+    if pictures && turn == 2 { keepPicture("names") }
+    pickOneStillPossible("name")
+    if pictures && turn == 2 { keepPicture("ready") }
+    if turn > 6 || !button("ask").isEnabled {
+      press("call")
+      let confirm = app.buttons.matching(NSPredicate(format: "label == 'Call it'"))
+      let last = confirm.element(boundBy: confirm.count - 1)
+      XCTAssertTrue(last.waitForExistence(timeout: 5))
+      last.tap()
+    } else {
+      press("ask")
+    }
+  }
+
+  private func pickOneStillPossible(_ side: String) {
+    let open = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH %@ AND value BEGINSWITH 'Still possible'", side))
+    let first = open.firstMatch
+    XCTAssertTrue(first.waitForExistence(timeout: 5))
+    if !first.isSelected { first.tap() }
+  }
+
+  /// A phone shows one side of the table at a time.
+  private func show(_ page: String) {
+    let segment = app.segmentedControls.buttons[page]
+    if segment.exists { segment.tap() }
+  }
+
+  private func chooseIfOpen(_ identifier: String) -> Bool {
+    let card = button(identifier)
+    guard card.exists, card.isEnabled else { return false }
+    card.tap()
+    return true
+  }
+
+  private func button(_ identifier: String) -> XCUIElement { app.buttons[identifier].firstMatch }
+
+  private func press(_ identifier: String) {
+    let target = button(identifier)
+    XCTAssertTrue(target.waitForExistence(timeout: 10), "\(identifier) never appeared")
+    target.tap()
+  }
+
+  private func keepPicture(_ name: String) {
+    let picture = XCTAttachment(screenshot: app.screenshot())
+    picture.name = name
+    picture.lifetime = .keepAlways
+    add(picture)
+  }
+}
