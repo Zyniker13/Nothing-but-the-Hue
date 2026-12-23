@@ -100,7 +100,7 @@ struct ForecastList: View {
   private func line(_ forecast: Forecast) -> String {
     guard forecast.isUp else { return "\(forecast.card): card is down" }
     return "\(forecast.card): "
-      + forecast.results.map { "\($0.left) \($0.printeds)" }.joined(separator: " or ")
+      + forecast.results.map { "\($0.left) \($0.words)" }.joined(separator: " or ")
   }
 }
 
