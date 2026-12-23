@@ -1,4 +1,4 @@
-.PHONY: lint test sim project app ui
+.PHONY: lint test sim project app entitlements ui
 
 lint:
 	sh Packages/ColorBook/Tools/checksums.sh
@@ -17,6 +17,13 @@ project:
 app: project
 	xcodebuild build -scheme NothingButTheHue -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
 	xcodebuild build -scheme NothingButTheHue -destination 'platform=macOS' CODE_SIGN_IDENTITY=-
+
+# Checks that a signed build would carry the right entitlements, without signing one.
+entitlements: project
+	xcodebuild -showBuildSettings -scheme NothingButTheHue -sdk iphoneos HUE_SIGNED=YES \
+		| grep -E '^ *CODE_SIGN_ENTITLEMENTS = Config/Hue\.entitlements$$'
+	xcodebuild -showBuildSettings -scheme NothingButTheHue -sdk macosx HUE_SIGNED=YES \
+		| grep -E '^ *CODE_SIGN_ENTITLEMENTS = Config/Hue-macOS\.entitlements$$'
 
 # Example: make ui DEVICE='iPhone 17'
 ui: project

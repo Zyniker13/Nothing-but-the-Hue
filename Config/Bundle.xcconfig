@@ -7,4 +7,6 @@ HUE_BUNDLE_ID = com.example.nothingbutthehue
 // builds leave this at NO.
 HUE_SIGNED = NO
 HUE_ENTITLEMENTS_YES = Config/Hue.entitlements
+// The Mac App Store also requires the sandbox, and Game Center needs the network.
+HUE_ENTITLEMENTS_YES[sdk=macosx*] = Config/Hue-macOS.entitlements
 #include? "Signing.xcconfig"
