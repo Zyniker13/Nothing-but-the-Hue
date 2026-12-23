@@ -98,7 +98,7 @@ import Testing
                 digest = SplitMix64.derive(from: digest ^ UInt64(bitPattern: Int64(value)))
             }
         }
-        #expect(digest == 0xE3203CF7462DF73D)
+        #expect(digest == 0xE320_3CF7_462D_F73D)
     }
 
     @Test func namesShowTheirMarkOnlyWhenAsked() throws {
