@@ -1,0 +1,12 @@
+// The app's identity, in one place. TEMPORARY: this is a placeholder until the
+// game has its own bundle ID. Nothing may be signed or uploaded under it.
+HUE_BUNDLE_ID = com.example.nothingbutthehue
+
+// Entitlements apply only to team-signed builds. A Mac app with the Game Center
+// entitlement and no provisioning profile doesn't launch, so CI and local
+// builds leave this at NO.
+HUE_SIGNED = NO
+HUE_ENTITLEMENTS_YES = Config/Hue.entitlements
+// The Mac App Store also requires the sandbox, and Game Center needs the network.
+HUE_ENTITLEMENTS_YES[sdk=macosx*] = Config/Hue-macOS.entitlements
+#include? "Signing.xcconfig"

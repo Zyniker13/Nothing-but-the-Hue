@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+*.xcodeproj/
+DerivedData/
+*.xcresult
+Config/Signing.xcconfig
+.DS_Store
+__pycache__/
