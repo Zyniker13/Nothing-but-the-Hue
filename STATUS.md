@@ -19,7 +19,7 @@
 
 ## Before a Release
 
-- A bundle ID (`Config/Bundle.xcconfig` holds a placeholder), signing, and a store record
+- Signed uploads to TestFlight, and a store record
 - The operating system's age check at launch
 - Sound and touch feedback
 - iCloud, so that scores follow the player
