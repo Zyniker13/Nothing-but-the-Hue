@@ -1,6 +1,6 @@
-// The app's identity, in one place. TEMPORARY: this is a placeholder until the
-// game has its own bundle ID. Nothing may be signed or uploaded under it.
-HUE_BUNDLE_ID = com.example.nothingbutthehue
+// The app's identity, in one place. It is registered with Apple, so it can't
+// change once a build has been uploaded.
+HUE_BUNDLE_ID = com.bristleconeit.game060
 
 // Entitlements apply only to team-signed builds. A Mac app with the Game Center
 // entitlement and no provisioning profile doesn't launch, so CI and local
