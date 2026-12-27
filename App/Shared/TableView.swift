@@ -24,7 +24,8 @@ struct TableView: View {
   var body: some View {
     GeometryReader { space in
       if space.size.width >= 900 {
-        wide
+        // A small window keeps five columns of colors, so more of them show.
+        wide(smallestChip: space.size.width < 1150 ? 50 : 84)
       } else if space.size.height < 480 && space.size.width >= 560 {
         sideways
       } else if space.size.width >= 680 {
@@ -42,9 +43,9 @@ struct TableView: View {
 
   private var isMyTurn: Bool { view.phase == .turn(view.side) }
 
-  private var wide: some View {
+  private func wide(smallestChip: CGFloat) -> some View {
     HStack(alignment: .top, spacing: 24) {
-      ScrollView { ColorsPane(view: view, smallestChip: 84).padding(.vertical, 20) }
+      ScrollView { ColorsPane(view: view, smallestChip: smallestChip).padding(.vertical, 20) }
         .frame(maxWidth: .infinity)
       ScrollView { NamesPane(view: view).padding(.vertical, 20) }
         .frame(width: 300)
@@ -132,6 +133,7 @@ struct TableView: View {
       Picker("Show", selection: $page) {
         ForEach(Page.allCases, id: \.self) { Text($0.rawValue).tag($0) }
       }
+      .labelsHidden()
       .pickerStyle(.segmented)
       .padding(.horizontal, 16)
       .padding(.vertical, 10)
@@ -205,6 +207,7 @@ struct ColorsPane: View {
         Picker("Order", selection: $model.colorOrder) {
           ForEach(ColorOrder.allCases) { Text($0.title).tag($0) }
         }
+        .labelsHidden()
         .pickerStyle(.menu)
         .accessibilityIdentifier("colorOrder")
       }
@@ -268,6 +271,7 @@ struct NamesPane: View {
         Picker("Order", selection: $model.nameOrder) {
           ForEach(NameOrder.allCases) { Text($0.title).tag($0) }
         }
+        .labelsHidden()
         .pickerStyle(.menu)
         .accessibilityIdentifier("nameOrder")
       }

@@ -98,6 +98,7 @@ struct HomeScreen: View {
       Picker("Rival", selection: $skill) {
         ForEach(Bot.Skill.allCases, id: \.self) { Text($0.title).tag($0) }
       }
+      .labelsHidden()
       .pickerStyle(.segmented)
       Text(skill.summary).foregroundStyle(Color.faintInk)
       let line = model.scorebook.line(for: skill)

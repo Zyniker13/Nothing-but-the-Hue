@@ -132,10 +132,12 @@ final class DuelUITests: XCTestCase {
     if pictures && turn == 2 { keepPicture("ready") }
     if turn > 6 || !button("ask").isEnabled {
       press("call")
-      let confirm = app.buttons.matching(NSPredicate(format: "label == 'Call it'"))
-      let last = confirm.element(boundBy: confirm.count - 1)
-      XCTAssertTrue(last.waitForExistence(timeout: 5))
-      last.tap()
+      // The button behind the question says the same thing, but has a name.
+      let confirm = app.buttons.matching(
+        NSPredicate(format: "label == 'Call it' AND identifier != 'call'")
+      ).firstMatch
+      XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+      confirm.tap()
     } else {
       press("ask")
     }
