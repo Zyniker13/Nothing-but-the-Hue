@@ -32,6 +32,7 @@ struct RootView: View {
     .tint(.ink)
     .sensoryFeedback(trigger: model.latestCue?.number) { _, _ in model.latestCue?.cue.feeling }
     .ageCheckAtLaunch()
+    .task { await model.watchCloud() }
     .task {
       // Game Center may greet the player, so it waits its turn.
       await LaunchAgeCheck.shared.waitUntilFinished()

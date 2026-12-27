@@ -45,3 +45,7 @@ App store age laws ask an app to check a player's age range with Apple. The shar
 ## 10. Lighter Colors Sound Higher
 
 Pointing at a color strikes a note, and the note rises with lightness, so the ear has a cue beside the eye. Boldness and hue stay silent, because three meanings in one note would be a puzzle of its own. All sounds are drawn in code from a five-note scale. They follow the silent switch, mix with the player's own music, and can be turned off on the home screen.
+
+## 11. Each Device Keeps Its Own Scorebook in iCloud
+
+Every device writes only its own book to iCloud's small shared store, and the app shows all of them added together. One shared total would lose results whenever two devices played while out of touch. An online match counts once by its ID, however many devices open it. If the same day's duel was played on two devices before they could talk, the longer try stands, so a second try can't improve a day. Unfinished duels stay on their device.

@@ -18,6 +18,6 @@
 
 ## Before a Release
 
-- iCloud, so that scores follow the player
+- A look at score sync between two real devices
 - Store pictures (`docs/STORE.md` has the text)
 - A look at Apple's age sheet on a real device

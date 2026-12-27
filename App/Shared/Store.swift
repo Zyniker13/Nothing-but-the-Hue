@@ -3,7 +3,7 @@ import HueGame
 
 /// Small things kept on this device between launches.
 struct Store {
-  enum Key: String { case match, scorebook, colorOrder, nameOrder, playsSounds }
+  enum Key: String { case device, match, scorebook, colorOrder, nameOrder, playsSounds }
 
   let defaults: UserDefaults
 

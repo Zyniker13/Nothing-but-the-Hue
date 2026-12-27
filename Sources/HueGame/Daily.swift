@@ -54,10 +54,18 @@ public struct DailyDuel: Hashable, Sendable {
   public var bot: Bot { Bot(skill: .master, seed: seed &+ 0x4855_4500) }
 }
 
+/// How a duel ended for one of its players.
+public enum Finish: String, Codable, Sendable {
+  case won, lost, deadHeat
+
+  init(_ outcome: Outcome, for side: Side) {
+    self = outcome.winner.map { $0 == side ? .won : .lost } ?? .deadHeat
+  }
+}
+
 /// How a daily duel went, short enough to send to a friend, and without
 /// giving anything away.
 public struct DailyResult: Hashable, Codable, Sendable {
-  public enum Finish: String, Codable, Sendable { case won, lost, deadHeat }
   public let day: Day
   public let finish: Finish
   public let questions: Int
@@ -73,8 +81,9 @@ public struct DailyResult: Hashable, Codable, Sendable {
   public init?(day: Day, duel: Duel, side: Side) {
     guard case .over(let outcome) = duel.phase else { return nil }
     let tally = duel.tally(for: side)
-    let finish: Finish = outcome.winner.map { $0 == side ? .won : .lost } ?? .deadHeat
-    self.init(day: day, finish: finish, questions: tally.questions, wrongCalls: tally.wrongCalls)
+    self.init(
+      day: day, finish: Finish(outcome, for: side), questions: tally.questions,
+      wrongCalls: tally.wrongCalls)
   }
 
   public var shareText: String {

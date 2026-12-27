@@ -10,7 +10,9 @@ final class AppModel {
   private(set) var match: Match?
   /// The last unfinished duel on this device, offered on the home screen.
   private(set) var savedMatch: Match?
-  private(set) var scorebook: Scorebook
+  private var shelf: ScoreShelf
+  /// Scores from all of the player's devices.
+  var scorebook: Scorebook { shelf.all }
   /// What the player has pointed at but not yet asked or called.
   var pointing = Lesson.Pointing() {
     didSet {
@@ -47,13 +49,17 @@ final class AppModel {
   private let store: Store
   private let options: LaunchOptions
   private let speaker = Speaker()
+  private let cloud = CloudScores()
   private var botTurn: Task<Void, Never>?
 
   init(options: LaunchOptions = .current) {
     self.options = options
     let store = Store(defaults: options.defaults)
     self.store = store
-    scorebook = store.load(.scorebook, as: Scorebook.self) ?? Scorebook()
+    let device = store.load(.device, as: String.self) ?? UUID().uuidString
+    store.save(device, as: .device)
+    shelf = ScoreShelf(
+      device: device, own: store.load(.scorebook, as: Scorebook.self) ?? Scorebook())
     colorOrder = store.load(.colorOrder, as: ColorOrder.self) ?? .table
     nameOrder = store.load(.nameOrder, as: NameOrder.self) ?? .alphabet
     savedMatch = store.load(.match, as: Match.self)
@@ -138,8 +144,29 @@ final class AppModel {
   }
 
   private func score(_ finished: Match) {
-    scorebook.add(finished)
-    store.save(scorebook, as: .scorebook)
+    shelf.add(finished)
+    store.save(shelf.own, as: .scorebook)
+    shareScores()
+  }
+
+  // MARK: iCloud
+
+  /// Follows the scores of the player's other devices while the app is open.
+  func watchCloud() async {
+    guard options.usesCloud else { return }
+    let changes = cloud.changes()
+    shelf.take(cloud.read())
+    shareScores()
+    for await _ in changes {
+      shelf.take(cloud.read())
+      // After a change of account, the new one doesn't have this book yet.
+      shareScores()
+    }
+  }
+
+  private func shareScores() {
+    guard options.usesCloud, let entry = shelf.entry(missingFrom: cloud.read()) else { return }
+    cloud.write(entry)
   }
 
   func takeDevice() { isPassing = false }
