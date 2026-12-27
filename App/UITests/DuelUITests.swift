@@ -89,11 +89,14 @@ final class DuelUITests: XCTestCase {
 
   private func isOn(_ toggle: XCUIElement) -> Bool { "\(toggle.value ?? "")" == "1" }
 
-  /// A tap in the middle of a wide row misses the switch at its end.
+  /// A tap in the middle of a wide row misses the switch at its end, and a tap
+  /// by position doesn't scroll to its target first, as an ordinary one does.
   private func flip(_ toggle: XCUIElement) {
     #if os(macOS)
       toggle.click()
     #else
+      app.swipeUp()
+      keepPicture("sound")
       toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
     #endif
   }
