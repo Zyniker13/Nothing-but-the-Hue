@@ -16,3 +16,7 @@ The names and colors come from Robert Ridgway's *Color Standards and Color Nomen
 ## Build It
 
 `make test` runs the rules and the game logic on macOS or Linux with Swift 6.2. `make app` builds the app, and needs Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+## Web Pages
+
+This game has no public web page yet. When it gets one, list its address here (one line for each site that has a page). Update every page on the list whenever a release or another change that visitors can see goes public. That includes its release notes.
