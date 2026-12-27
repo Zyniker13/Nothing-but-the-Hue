@@ -19,8 +19,6 @@
 
 ## Before a Release
 
-- Signed uploads to TestFlight, and a store record
-- The operating system's age check at launch
-- Sound and touch feedback
 - iCloud, so that scores follow the player
-- Store text and pictures
+- Store pictures (`docs/STORE.md` has the text)
+- A look at Apple's age sheet on a real device

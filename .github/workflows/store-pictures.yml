@@ -1,0 +1,33 @@
+name: Store Pictures
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screens:
+    name: Take pictures on ${{ matrix.device }}
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone 17 Pro Max, iPad Pro 13-inch (M5)]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: command -v xcodegen || brew install xcodegen
+      - run: make ui DEVICE='${{ matrix.device }}'
+      - name: Take the pictures out of the test results
+        if: always()
+        run: xcrun xcresulttool export attachments --path .build/ui.xcresult --output-path .build/pictures
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: store-pictures-${{ matrix.device }}
+          path: .build/pictures
+          include-hidden-files: true
+          retention-days: 7

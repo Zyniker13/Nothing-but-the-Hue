@@ -12,10 +12,18 @@ final class AppModel {
   private(set) var savedMatch: Match?
   private(set) var scorebook: Scorebook
   /// What the player has pointed at but not yet asked or called.
-  var pointing = Lesson.Pointing()
+  var pointing = Lesson.Pointing() {
+    didSet {
+      if let color = pointing.color, color != oldValue.color, let match {
+        emit(.color(match.view.table.color(color)))
+      } else if let name = pointing.name, name != oldValue.name {
+        emit(.tap)
+      }
+    }
+  }
   /// The cards picked for an answer that has not been given yet.
-  var colorCard: ColorCard?
-  var nameCard: NameCard?
+  var colorCard: ColorCard? { didSet { if colorCard != nil { emit(.tap) } } }
+  var nameCard: NameCard? { didSet { if nameCard != nil { emit(.tap) } } }
   /// Two people share the device, and it is changing hands.
   private(set) var isPassing = false
   /// Something the player needs to be told.
@@ -23,6 +31,10 @@ final class AppModel {
 
   var colorOrder: ColorOrder { didSet { store.save(colorOrder, as: .colorOrder) } }
   var nameOrder: NameOrder { didSet { store.save(nameOrder, as: .nameOrder) } }
+
+  /// The newest thing to be heard and felt. The number tells two alike apart.
+  private(set) var latestCue: (number: Int, cue: Cue)?
+  var playsSounds: Bool { didSet { store.save(playsSounds, as: .playsSounds) } }
 
   private(set) var online: OnlinePlay?
   private(set) var onlineMatches: [AsyncMatch] = []
@@ -34,6 +46,7 @@ final class AppModel {
 
   private let store: Store
   private let options: LaunchOptions
+  private let speaker = Speaker()
   private var botTurn: Task<Void, Never>?
 
   init(options: LaunchOptions = .current) {
@@ -44,6 +57,7 @@ final class AppModel {
     colorOrder = store.load(.colorOrder, as: ColorOrder.self) ?? .table
     nameOrder = store.load(.nameOrder, as: NameOrder.self) ?? .alphabet
     savedMatch = store.load(.match, as: Match.self)
+    playsSounds = store.load(.playsSounds, as: Bool.self) ?? true
   }
 
   var today: Day { Day(Date(), in: .current) }
@@ -110,11 +124,17 @@ final class AppModel {
       return
     }
     clearChoices()
+    if let match, let cue = Cue.after(match, next) { emit(cue) }
     if next.mode == .passing, next.duel.mover != mover, !next.isOver { isPassing = true }
     match = next
     if next.isOver { score(next) }
     save(next)
     if openOnlineMatch != nil { send(next) } else { runBot() }
+  }
+
+  private func emit(_ cue: Cue) {
+    latestCue = ((latestCue?.number ?? 0) + 1, cue)
+    if playsSounds && !options.isSilent { speaker.play(cue) }
   }
 
   private func score(_ finished: Match) {

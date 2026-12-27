@@ -37,3 +37,11 @@ Bots are given the same `PlayerView` as the screen. They differ in how they choo
 - The **master** also reckons with the cards that are down, gives away as little as it can, and hides the color that is hardest to find.
 
 No bot knows what a peacock looks like. That edge is left to people.
+
+## 9. Every Player Is Asked for an Age Range, and Nothing Depends on It
+
+App store age laws ask an app to check a player's age range with Apple. The shared check does that at launch, for players in the United States, whether or not Apple says a law applies to them. The game has no accounts, servers, or age-limited content, so every answer, including no answer, leaves everything open. The app never keeps, shows, or sends the range. The check runs only in a signed build on a real device, so neither the simulator nor CI can show Apple's sheet.
+
+## 10. Lighter Colors Sound Higher
+
+Pointing at a color strikes a note, and the note rises with lightness, so the ear has a cue beside the eye. Boldness and hue stay silent, because three meanings in one note would be a puzzle of its own. All sounds are drawn in code from a five-note scale. They follow the silent switch, mix with the player's own music, and can be turned off on the home screen.

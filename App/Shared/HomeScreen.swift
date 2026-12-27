@@ -8,6 +8,7 @@ struct HomeScreen: View {
   @State private var showsRules = false
 
   var body: some View {
+    @Bindable var model = model
     ScrollView {
       VStack(alignment: .leading, spacing: 18) {
         VStack(alignment: .leading, spacing: 6) {
@@ -34,6 +35,13 @@ struct HomeScreen: View {
             .buttonStyle(PlainRowButton())
           NavigationLink("Play through Game Center") { OnlineScreen() }
             .buttonStyle(PlainRowButton())
+        }
+        CardPanel {
+          Toggle("Sound", isOn: $model.playsSounds)
+            .font(.body.weight(.semibold))
+            .toggleStyle(.switch)
+            .tint(.faintInk)
+            .accessibilityIdentifier("sound")
         }
         HStack(spacing: 24) {
           Button("Rules") { showsRules = true }
