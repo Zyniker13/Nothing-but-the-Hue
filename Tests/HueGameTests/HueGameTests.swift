@@ -6,7 +6,7 @@ import Testing
 @testable import HueGame
 
 /// Plays a match to its end, with a bot standing in for any person.
-private func finish(_ match: inout Match) throws {
+func finish(_ match: inout Match) throws {
   let stand = Bot(skill: .journeyman, seed: 7)
   while let mover = match.duel.mover {
     let move = match.botMove() ?? stand.move(for: match.duel.view(for: mover))

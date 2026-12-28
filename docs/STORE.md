@@ -48,6 +48,7 @@ MADE FOR EVERYONE AT THE TABLE
 • Sort the colors by lightness, boldness, or hue
 • VoiceOver describes every color in words
 • Lighter colors sound higher
+• Scores follow you between your devices with iCloud
 • No ads, no accounts, and no data collected
 
 For iPhone, iPad, and Mac.

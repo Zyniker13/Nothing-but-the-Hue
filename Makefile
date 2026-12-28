@@ -23,6 +23,8 @@ app: project
 entitlements: project
 	grep -q com.apple.developer.declared-age-range Config/Hue.entitlements
 	grep -q com.apple.developer.declared-age-range Config/Hue-macOS.entitlements
+	grep -q com.apple.developer.ubiquity-kvstore-identifier Config/Hue.entitlements
+	grep -q com.apple.developer.ubiquity-kvstore-identifier Config/Hue-macOS.entitlements
 	xcodebuild -showBuildSettings -scheme NothingButTheHue -sdk iphoneos HUE_SIGNED=YES \
 		| grep -E '^ *CODE_SIGN_ENTITLEMENTS = Config/Hue\.entitlements$$'
 	xcodebuild -showBuildSettings -scheme NothingButTheHue -sdk macosx HUE_SIGNED=YES \

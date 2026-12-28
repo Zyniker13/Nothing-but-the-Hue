@@ -6,6 +6,7 @@ struct LaunchOptions {
   var seed: UInt64?
   var botPause: Duration = .milliseconds(900)
   var usesGameCenter = true
+  var usesCloud = true
   var isSilent = false
   var defaults = UserDefaults.standard
 
@@ -15,6 +16,7 @@ struct LaunchOptions {
     guard environment["HUE_UI_TEST"] != nil else { return options }
     options.botPause = .milliseconds(50)
     options.usesGameCenter = false
+    options.usesCloud = false
     options.isSilent = true
     options.seed = environment["HUE_SEED"].flatMap(UInt64.init)
     let suite = "uiTest"
