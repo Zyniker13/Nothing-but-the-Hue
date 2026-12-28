@@ -25,7 +25,8 @@ struct TableView: View {
     GeometryReader { space in
       if space.size.width >= 900 {
         // A small window keeps five columns of colors, so more of them show.
-        wide(smallestChip: space.size.width < 1150 ? 50 : 84)
+        // A tall screen, such as a large iPad held upright, has room for big ones.
+        wide(smallestChip: space.size.width < 1150 && space.size.height < 900 ? 50 : 84)
       } else if space.size.height < 480 && space.size.width >= 560 {
         sideways
       } else if space.size.width >= 680 {

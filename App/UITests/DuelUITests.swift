@@ -176,6 +176,8 @@ final class DuelUITests: XCTestCase {
   }
 
   private func keepPicture(_ name: String) {
+    // A button fades back after a press, and a picture taken then shows it gray.
+    RunLoop.current.run(until: Date().addingTimeInterval(0.6))
     // The app's own screenshot loses half the screen when the device is on its side.
     // On a Mac, only the window matters.
     #if os(macOS)
