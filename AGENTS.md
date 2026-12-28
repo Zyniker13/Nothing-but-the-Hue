@@ -21,6 +21,7 @@ Read [STATUS.md](STATUS.md) first, then [docs/DECISIONS.md](docs/DECISIONS.md).
 - Screens and bots get a `PlayerView`, never the `Duel` itself, so neither can use the rival's secret.
 - A change that makes an old seed or saved duel play out differently raises `DuelRecord.currentRules`.
 - Words that describe a duel live in `Wording`, so the screen and VoiceOver agree.
+- Sounds are drawn by `Synth` in `HueGame`. The app carries no recordings.
 - A decision that changes the rules or the design gets an entry in `docs/DECISIONS.md`.
 - No names that need a license. This repository is public.
 - Never commit secrets, signing files, email addresses, or anything about the machines used to build it.

@@ -1,3 +1,4 @@
+import HueGame
 import SwiftUI
 
 @main
@@ -29,6 +30,12 @@ struct RootView: View {
       .background(Color.tabletop.ignoresSafeArea())
     }
     .tint(.ink)
-    .task { await model.watchOnline() }
+    .sensoryFeedback(trigger: model.latestCue?.number) { _, _ in model.latestCue?.cue.feeling }
+    .ageCheckAtLaunch()
+    .task {
+      // Game Center may greet the player, so it waits its turn.
+      await LaunchAgeCheck.shared.waitUntilFinished()
+      await model.watchOnline()
+    }
   }
 }

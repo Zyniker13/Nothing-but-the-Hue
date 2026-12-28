@@ -1,24 +1,25 @@
 import Foundation
 
-/// Settings the UI tests pass in. A player's launch has none of them.
+/// Settings the UI tests pass in, through the environment because a Mac app
+/// reads its launch arguments as preferences. A player's launch has none.
 struct LaunchOptions {
   var seed: UInt64?
   var botPause: Duration = .milliseconds(900)
   var usesGameCenter = true
+  var isSilent = false
   var defaults = UserDefaults.standard
 
   static var current: LaunchOptions {
     var options = LaunchOptions()
-    let arguments = ProcessInfo.processInfo.arguments
-    guard arguments.contains("-uiTest") else { return options }
+    let environment = ProcessInfo.processInfo.environment
+    guard environment["HUE_UI_TEST"] != nil else { return options }
     options.botPause = .milliseconds(50)
     options.usesGameCenter = false
-    if let index = arguments.firstIndex(of: "-seed"), index + 1 < arguments.count {
-      options.seed = UInt64(arguments[index + 1])
-    }
+    options.isSilent = true
+    options.seed = environment["HUE_SEED"].flatMap(UInt64.init)
     let suite = "uiTest"
     if let defaults = UserDefaults(suiteName: suite) {
-      if !arguments.contains("-keepState") { defaults.removePersistentDomain(forName: suite) }
+      if environment["HUE_KEEP_STATE"] == nil { defaults.removePersistentDomain(forName: suite) }
       options.defaults = defaults
     }
     return options

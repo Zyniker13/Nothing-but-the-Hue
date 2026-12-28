@@ -18,6 +18,9 @@ packages:
     path: .
   ColorBook:
     path: Packages/ColorBook
+  AgeCheck:
+    url: https://github.com/BITS-Freeware/bits-age-check
+    exactVersion: 0.2.0
 targets:
   NothingButTheHue:
     type: application
@@ -30,6 +33,7 @@ targets:
       - package: NothingButTheHuePackage
         products: [HueCore, HueGame]
       - package: ColorBook
+      - package: AgeCheck
     info:
       path: App/Info.plist
       properties:

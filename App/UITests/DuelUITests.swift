@@ -8,7 +8,11 @@ final class DuelUITests: XCTestCase {
   override func setUp() async throws {
     continueAfterFailure = false
     app = XCUIApplication()
-    app.launchArguments = ["-uiTest", "-seed", "1912"]
+    app.launchEnvironment = ["HUE_UI_TEST": "1", "HUE_SEED": "1912"]
+    #if os(macOS)
+      // Without this, a relaunched Mac app can come up without its window.
+      app.launchArguments = ["-ApplePersistenceIgnoreState", "YES"]
+    #endif
   }
 
   func testTheLessonPlaysThroughToThePaintCard() {
@@ -40,31 +44,61 @@ final class DuelUITests: XCTestCase {
     press("keep0")
     XCTAssertTrue(app.staticTexts["status"].waitForExistence(timeout: 5))
     app.terminate()
-    app.launchArguments.append("-keepState")
+    app.launchEnvironment["HUE_KEEP_STATE"] = "1"
     app.launch()
     app.buttons["Go on with your duel"].tap()
     XCTAssertTrue(app.staticTexts["status"].waitForExistence(timeout: 5))
   }
 
-  func testADuelCanBePlayedSideways() {
-    XCUIDevice.shared.orientation = .landscapeLeft
-    defer { XCUIDevice.shared.orientation = .portrait }
+  #if os(iOS)
+    func testADuelCanBePlayedSideways() {
+      XCUIDevice.shared.orientation = .landscapeLeft
+      defer { XCUIDevice.shared.orientation = .portrait }
+      app.launch()
+      press("playBot")
+      XCTAssertTrue(button("keep0").waitForExistence(timeout: 5))
+      keepPicture("sideways-keep")
+      press("keep0")
+      XCTAssertTrue(button("ask").waitForExistence(timeout: 20))
+      show("Colors")
+      keepPicture("sideways-colors")
+      pickOneStillPossible("color")
+      show("Names")
+      pickOneStillPossible("name")
+      keepPicture("sideways-ready")
+      XCTAssertTrue(button("ask").isHittable, "the question should be in reach without scrolling")
+      press("ask")
+      XCTAssertTrue(button("answer").waitForExistence(timeout: 20))
+      keepPicture("sideways-answering")
+    }
+  #endif
+
+  func testSoundStaysOffAfterARelaunch() {
     app.launch()
-    press("playBot")
-    XCTAssertTrue(button("keep0").waitForExistence(timeout: 5))
-    keepPicture("sideways-keep")
-    press("keep0")
-    XCTAssertTrue(button("ask").waitForExistence(timeout: 20))
-    show("Colors")
-    keepPicture("sideways-colors")
-    pickOneStillPossible("color")
-    show("Names")
-    pickOneStillPossible("name")
-    keepPicture("sideways-ready")
-    XCTAssertTrue(button("ask").isHittable, "the question should be in reach without scrolling")
-    press("ask")
-    XCTAssertTrue(button("answer").waitForExistence(timeout: 20))
-    keepPicture("sideways-answering")
+    let sound = app.descendants(matching: .any)["sound"].firstMatch
+    XCTAssertTrue(sound.waitForExistence(timeout: 10))
+    XCTAssertTrue(isOn(sound))
+    flip(sound)
+    XCTAssertFalse(isOn(sound))
+    app.terminate()
+    app.launchEnvironment["HUE_KEEP_STATE"] = "1"
+    app.launch()
+    XCTAssertTrue(sound.waitForExistence(timeout: 10))
+    XCTAssertFalse(isOn(sound))
+  }
+
+  private func isOn(_ toggle: XCUIElement) -> Bool { "\(toggle.value ?? "")" == "1" }
+
+  /// A tap in the middle of a wide row misses the switch at its end, and a tap
+  /// by position doesn't scroll to its target first, as an ordinary one does.
+  private func flip(_ toggle: XCUIElement) {
+    #if os(macOS)
+      toggle.click()
+    #else
+      app.swipeUp()
+      keepPicture("sound")
+      toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+    #endif
   }
 
   // MARK: Playing
@@ -101,10 +135,12 @@ final class DuelUITests: XCTestCase {
     if pictures && turn == 2 { keepPicture("ready") }
     if turn > 6 || !button("ask").isEnabled {
       press("call")
-      let confirm = app.buttons.matching(NSPredicate(format: "label == 'Call it'"))
-      let last = confirm.element(boundBy: confirm.count - 1)
-      XCTAssertTrue(last.waitForExistence(timeout: 5))
-      last.tap()
+      // The button behind the question says the same thing, but has a name.
+      let confirm = app.buttons.matching(
+        NSPredicate(format: "label == 'Call it' AND identifier != 'call'")
+      ).firstMatch
+      XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+      confirm.tap()
     } else {
       press("ask")
     }
@@ -141,7 +177,12 @@ final class DuelUITests: XCTestCase {
 
   private func keepPicture(_ name: String) {
     // The app's own screenshot loses half the screen when the device is on its side.
-    let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    // On a Mac, only the window matters.
+    #if os(macOS)
+      let picture = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
+    #else
+      let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    #endif
     picture.name = name
     picture.lifetime = .keepAlways
     add(picture)
